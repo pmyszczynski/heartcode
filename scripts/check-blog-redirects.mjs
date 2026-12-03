@@ -14,9 +14,10 @@ for (const { slug, content } of posts) {
 const redirects = await readFile(new URL("../public/_redirects", import.meta.url), "utf8");
 const remaining = new Set([...slugs].map((slug) => `/blog/${slug}`));
 for (const line of redirects.split(/\r?\n/)) {
-  const [route, destination, status] = line.trim().split(/\s+/);
+  const fields = line.trim().split(/\s+/);
+  const [route, destination, status] = fields;
   if (!route.startsWith("/blog/")) continue;
-  if (destination !== "/index.html" || status !== "200" || !remaining.delete(route)) {
+  if (fields.length !== 3 || destination !== "/index.html" || status !== "200" || !remaining.delete(route)) {
     throw new Error(`Unexpected or duplicate blog rewrite: ${line}`);
   }
 }

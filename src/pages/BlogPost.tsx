@@ -21,6 +21,7 @@ const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
   const { data: posts, isPending: loading, isError } = useQuery({
     queryKey: ["blog-posts"],
+    retry: 1,
     queryFn: async ({ signal }): Promise<BlogPostContent[]> => {
       const response = await fetch("/api/blog-posts.json", { signal });
       if (!response.ok) throw new Error("Unable to load blog posts");
