@@ -3,4 +3,6 @@
 /tech-consulting  /index.html  200
 /get-started      /index.html  200
 /blog             /index.html  200
-/blog/:slug       /index.html  200
+# Keep these exact article routes in sync with public/api/blog-posts.json.
+/blog/the-importance-of-responsive-design  /index.html  200
+/blog/optimizing-website-performance       /index.html  200

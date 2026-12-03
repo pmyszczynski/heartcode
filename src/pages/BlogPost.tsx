@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "react-router-dom";
 import { SEO } from "@/components/SEO";
 import { Footer } from "@/components/Footer";
@@ -18,9 +19,16 @@ type MarkdownComponentProps = {
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
-  const [post, setPost] = useState<BlogPostContent | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: posts, isPending: loading, isError } = useQuery({
+    queryKey: ["blog-posts"],
+    retry: 1,
+    queryFn: async ({ signal }): Promise<BlogPostContent[]> => {
+      const response = await fetch("/api/blog-posts.json", { signal });
+      if (!response.ok) throw new Error("Unable to load blog posts");
+      return response.json();
+    },
+  });
+  const post = posts?.find((entry) => entry.slug === slug && typeof entry.content === "string" && entry.content.trim());
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -31,123 +39,6 @@ const BlogPost = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
-
-  useEffect(() => {
-    const fetchPost = async () => {
-      try {
-        if (slug) {
-          // First try to fetch from the API
-          try {
-            const response = await fetch(`/api/blog-posts.json`);
-            if (response.ok) {
-              const posts = await response.json();
-              const postData = posts.find((p: any) => p.slug === slug);
-              
-              if (postData) {
-                if (postData.content) {
-                  // If the post already has content, use it directly
-                  setPost(postData as BlogPostContent);
-                  setLoading(false);
-                  return;
-                } else {
-                  // We found the post metadata, now create the full post with mock content
-                  const mockPost: BlogPostContent = {
-                    ...postData,
-                    content: `
-# ${postData.title}
-
-${postData.excerpt}
-
-## Introduction
-
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. 
-
-* Item one
-* Item two
-* Item three
-
-## Main Content
-
-Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.
-
-\`\`\`javascript
-// Sample code block
-function helloWorld() {
-  console.log("Hello, world!");
-}
-\`\`\`
-
-Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.
-
-## Conclusion
-
-Thank you for reading this blog post!
-`
-                  };
-                  
-                  setPost(mockPost);
-                  setLoading(false);
-                  return;
-                }
-              }
-            }
-          } catch (err) {
-            console.error("Error fetching from API:", err);
-            // Continue to fallback
-          }
-          
-          // Fallback content
-          const mockPost: BlogPostContent = {
-            slug,
-            title: slug.split('-').join(' ').replace(/\b\w/g, l => l.toUpperCase()),
-            date: "2024-04-25",
-            author: "Heartcode Team",
-            excerpt: "This is a sample blog post about " + slug.split('-').join(' ') + ".",
-            coverImage: "/placeholder.svg",
-            content: `
-# ${slug.split('-').join(' ').replace(/\b\w/g, l => l.toUpperCase())}
-
-This is a sample blog post content. In production, this would be loaded from a Markdown file.
-
-## Introduction
-
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. 
-
-* Item one
-* Item two
-* Item three
-
-## Main Content
-
-Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.
-
-\`\`\`javascript
-// Sample code block
-function helloWorld() {
-  console.log("Hello, world!");
-}
-\`\`\`
-
-Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.
-
-## Conclusion
-
-Thank you for reading this sample blog post!
-`
-          };
-          
-          setPost(mockPost);
-          setLoading(false);
-        }
-      } catch (err) {
-        console.error("Error fetching blog post:", err);
-        setError("Failed to load the blog post. Please try again later.");
-        setLoading(false);
-      }
-    };
-
-    fetchPost();
   }, [slug]);
 
   const generateArticleSchema = (post: BlogPostContent) => {
@@ -217,12 +108,12 @@ Thank you for reading this sample blog post!
     );
   }
 
-  if (error || !post) {
+  if (!post) {
     return (
       <main className="relative min-h-screen" role="main">
         <SEO 
-          title="Error | Heartcode Blog"
-          description="Error loading blog content"
+          title={isError ? "Error | Heartcode Blog" : "Article not found | Heartcode Blog"}
+          description={isError ? "Error loading blog content" : "This article could not be found."}
         />
         <motion.div
           className="fixed top-0 left-0 right-0 h-1 bg-primary origin-left z-50"
@@ -232,8 +123,8 @@ Thank you for reading this sample blog post!
         />
         <div className="container mx-auto px-4 py-24">
           <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-3xl font-bold mb-4">Oops! Something went wrong</h1>
-            <p className="text-lg mb-8">{error || "We couldn't find the blog post you're looking for."}</p>
+            <h1 className="text-3xl font-bold mb-4">{isError ? "Oops! Something went wrong" : "Article not found"}</h1>
+            <p className="text-lg mb-8">{isError ? "Failed to load the blog post. Please try again later." : "We couldn't find the blog post you're looking for."}</p>
             <Link 
               to="/blog" 
               className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-primary/90"
