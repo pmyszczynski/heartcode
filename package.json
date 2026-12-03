@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/add-blog-redirects.mjs",
-    "build:dev": "vite build --mode development && node scripts/add-blog-redirects.mjs",
+    "build": "node scripts/check-blog-redirects.mjs && vite build",
+    "build:dev": "node scripts/check-blog-redirects.mjs && vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview"
   },
