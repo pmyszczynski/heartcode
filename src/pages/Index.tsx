@@ -8,9 +8,11 @@ import { BlogPreview } from "@/components/blog/BlogPreview";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { motion, useScroll, useSpring } from "framer-motion";
 
 const Index = () => {
+  const { hash } = useLocation();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
@@ -19,8 +21,13 @@ const Index = () => {
   });
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) {
+      target.scrollIntoView();
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [hash]);
 
   const schema = {
     "@context": "https://schema.org",

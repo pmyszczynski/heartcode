@@ -105,7 +105,7 @@ const TechConsulting = () => {
           duration: 0.5,
           delay: 0.2
         }}>
-            <Link to="/get-started">
+            <Link to="/#contact">
               <Button size="lg" className="rounded-full">
                 Schedule a Consultation
               </Button>
@@ -173,7 +173,7 @@ const TechConsulting = () => {
             <p className="text-muted-foreground mb-8">
               Let's discuss how my experience in full-stack development and technical leadership can help you achieve your project goals.
             </p>
-            <Link to="/get-started">
+            <Link to="/#contact">
               <Button size="lg" className="rounded-full">
                 Get in Touch
               </Button>
